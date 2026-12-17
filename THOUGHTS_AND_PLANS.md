@@ -20,6 +20,36 @@ The intended product is a unified agent framework for video production, automati
 
 ## Ideas and daily notes
 
+### November 24, 2026 — Production assets and audio service
+
+- User selected item3, Production assets, as the only current build item, preserving the original nine-item numbering.
+- User wants a specific voice/music service for actual production. Exact service names are pending; do not silently substitute temporary native speech as final narration. Continue reversible asset contracts/import/review work while waiting. Service generation, rights, access and exact creative/spend decisions require real evidence before production use.
+
+### November 24, 2026 — Production assets and audio service
+
+- User selected item3, Production assets, as the only current build item, preserving the original nine-item numbering.
+- User wants a specific voice/music service for actual production. Exact service names are pending; do not silently substitute temporary native speech as final narration. Continue reversible asset contracts/import/review work while waiting. Service generation, rights, access and exact creative/spend decisions require real evidence before production use.
+
+### November 8, 2026 — Finish Comic and screenplay; new narrator voice
+
+User explicitly requested completing item 2, Comic and screenplay, following the full Director Studio diagram. User selected a new English fiction-narrator voice rather than matching an existing creator. Preserve separate premise/comic/script creative reviews; technical QA art is not approved pilot media. Use both progress trackers. Active-session generation remains the selected execution model; no paid Flow or Git publication authorization is implied.
+
+### November 8, 2026 — One item per day, simple visible progress
+
+User explicitly reaffirmed: use both `leftoverwork.md` and `PROJECT_STATUS.md`, and finish Research → ideas now. This authorizes reversible implementation/verification within the already selected active-session R1 approach; it does not select a production idea, approve creative output or permit paid generation/Git publication.
+
+Implementation follows that selected active-session boundary: public research is collected by the active agent, retained in immutable reports with actual ranking outputs, and presented for human idea selection into a production brief. A small gardening example is explicitly an integration example, not the user's final niche/idea decision. Continuous monitoring remains later work.
+
+User wants `leftoverwork.md` to show the nine remaining items with clear statuses. Work on one item at a time, starting with Research → ideas, and update the file after every work session. Record what actually finished, checks/evidence, what is missing and the next action. Only mark Done after implementation and verification. The target is to finish the research connection before moving to the next item; today's checklist update does not claim it is built. Keep the outer and canonical copies aligned when both exist.
+
+### November 6, 2026 — First real-video acceptance example selected
+
+User selected a 24-second illustrated Short about a robot learning to garden for the eventual real-video acceptance test, then specified English. This is a single pilot, not a permanent niche/channel restriction. Audience/voice, selected image/audio/Blender tools/assets and detailed story/shot choices remain to be established and reviewed. This selection does not approve any creative artifact, asset upload, paid generation, model/settings or credit allowance.
+
+### November 4, 2026 — Proposed third repository
+
+User wants to add and use another repository alongside Director Studio and the YouTube skills. Repository URL and intended capability have not been supplied. Review its README/instructions, license, dependencies, capabilities and overlap with the remaining build before deciding the integration approach. Preserve the existing golden rule, user-owned Git workflow and recorded unfinished work. No third repository has been downloaded, installed or integrated.
+
 ### November 3, 2026 — One studio, different channels and content types
 
 User clarified the first niche question: the product must support multiple channels with different subjects/content, rather than being fixed to one niche. Broad discovery across categories should be an option. Research should identify evidence-backed opportunities and original angles, then a selected idea becomes a concrete channel/project brief and follows the full Director Studio diagram with relevant YouTube skills. Future saved channel profiles and publishing destinations must remain separate. The objective is a useful revenue-supporting all-in-one studio; no topic or tool guarantees viral reach or income. This clarifies the existing multi-channel goal; it does not mark profile management, monitoring or publishing complete. No particular production topic was selected.

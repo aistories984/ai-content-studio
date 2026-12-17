@@ -40,7 +40,7 @@ Trace: BA-F03/F06/F13, BA-A01; SDET R1-02/04/05, G0. Evidence: reviewed mapping,
 
 ### R1-002 — Persist brief and combined-skill task handoff
 
-**P0 · Draft/design-review · Owner: Developer · Depends: R1-001**
+**P0 · In progress: intake/helper handoff implemented/reviewed; authored production outputs/downstream coverage remain · Owner: Developer · Depends: R1-001**
 
 Story: As creator, I describe a project and receive the next permissible task and precise missing inputs.
 
@@ -54,7 +54,7 @@ Trace: BA-F01/F02/F13; SDET R1-01/03. Evidence: intake/handoff roundtrip, missin
 
 ### R1-003 — Add film-specific durable state and migration
 
-**P0 · Draft/design-review · Owner: Developer · Depends: R1-001**
+**P0 · In progress: offline state implemented/reviewed November 6; verified media receipts and production integration remain · Owner: Developer · Depends: R1-001**
 
 Story: As operator, I preserve project history and approved inputs across revisions and interruption.
 
@@ -67,7 +67,7 @@ Trace: BA-F05/F10/F13, BA-A05/06; SDET R1-02/03/04. Evidence: migration, contrac
 
 ### R1-004 — Build exact allowance and attempt recovery rules
 
-**P0 · Draft/design-review · Owner: Developer · Depends: R1-003**
+**P0 · Offline implemented/reviewed November 6; live execution/recovery acceptance remains · Owner: Developer · Depends: R1-003**
 
 Story: As budget owner, I bound attempts and reconcile uncertainty before another paid action.
 
@@ -80,7 +80,7 @@ Trace: BA-F07/F08/F09/F13, BA-A05/06; SDET R1-06/07, recovery protocol. Evidence
 
 ### R1-005 — Implement package/spend review and blocker views
 
-**P0 · Draft/design-review · Owner: Developer · Depends: R1-002/003/004**
+**P0 · Local UI implemented/reviewed November 6; full production acceptance remains · Owner: Developer · Depends: R1-002/003/004**
 
 Story: As director, I review exact versions, references and financial scope before deciding.
 
@@ -93,25 +93,27 @@ Trace: BA-F07/F10, BA-A01/05; SDET R1-06/09, G2. Evidence: browser/review tests;
 
 ### R1-006 — Produce research, premise, comic and screenplay handoffs
 
-**P1 · Draft/design-review · Owner: Developer; human creative director · Depends: R1-002/003/005**
+**P1 · Done — active-session software, November 24 · Owner: Developer; human creative director · Depends: R1-002/003/005**
 
 Story: As director, I select an original researched premise and review real visual/story artifacts.
 
-- [ ] Configure or accept explicit supplied image/page tools; absent tooling/allowance blocks media production instead of generating placeholder completion.
-- [ ] Relevant `yt-viral` work retains dated sources and channel-relative evidence; `yt-script` uses supplied creator context and required hook tools. Preserve selections and real tool outputs.
-- [ ] Runner/import path registers actual readable ten-page comic with stable identities and a distinct full screenplay/shot/package plan; text notes do not satisfy comic completion.
-- [ ] Stage-order tests reject screenplay/generation bypass; pilot must record premise, comic and screenplay human decisions sequentially.
+- [x] Sourced research, dated reports, actual channel-relative helper output, original ideas and exact human selection into pinned briefs/handoff/export.
+- [x] Active-session imagegen or explicit supplied-file import uses exact authorized requests, reserved attempts, sample calibration and real decoded distinct ten-page comic. Missing/unknown results block dependent work; no placeholder completion.
+- [x] Relevant `yt-viral` source evidence and actual `yt-script`/`yt-package` hook/title/pairing receipts; explicit narrator context and selected hook consumed downstream.
+- [x] Distinct approved-comic screenplay/natural-shot/package plan, all ten page links, exact 30 fps timing and atomic human-approved scene activation with canonical audio drafts and retained revision history.
+- [x] Software gates reject bypass, stale/tampered evidence, invalid media and incompatible downstream audio envelopes. Dashboard and all shared interfaces verified; no agent approval tool.
+- [ ] Actual pilot premise, comic and screenplay human decisions sequentially recorded — production acceptance remains R1-014; QA approvals do not satisfy this box.
 
-Trace: BA-F02/F03/F04/F05, BA-A01; SDET R1-01/02/04. Evidence: offline actual artifact/import checks and tool tests; live pilot creative decisions in R1-014.
+Trace: BA-F02/F03/F04/F05, BA-A01; SDET R1-01/02/04. November 24:239 tests/no skips, build, six browser flows, actual-art UI and independent final scoped signoff. See `docs/COMBINED_VALIDATION.md` and `docs/youtube/STORY_PRODUCTION.md`. Active agents author/import via CLI/MCP/shared APIs; no dashboard model worker. Package order/IDs and total runtime lock after first activation; explicit controls have a per-package aggregate 4,096 serialized-byte growth allowance.
 
 ### R1-007 — Measure audio and prepare boards/references
 
-**P1 · Draft/design-review · Owner: Developer; human creative director · Depends: R1-006**
+**P1 · In progress: native temporary audio implemented/reviewed November8; final casting and boards/reference production remain · Owner: Developer; human creative director · Depends: R1-006**
 
 Story: As director, I approve actual timing and clean, reconstructable visual inputs.
 
 - [ ] Validate configured recording/synthesis path and rights; recorded audio supported without assuming Windows TTS is cross-platform final voice.
-- [ ] Persist measured real mix/stems/cues, preserve overruns, and express 2–15 whole-second packages at 30 fps without substituting word-count estimates.
+- [x] Persist measured real mix/stems/cues, preserve overruns, and express 2–15 whole-second packages at 30 fps without substituting word-count estimates. Native Mac speech and shared guarded service verified November8; actual pilot timing remains unapproved.
 - [ ] Register labeled boards separately from clean upload references, with ordered roles, character/prop IDs and pinned hashes.
 - [ ] Timing/board revisions invalidate dependents; require human timing and board/prompt decisions before subsequent stages.
 

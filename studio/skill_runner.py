@@ -94,7 +94,7 @@ def _claim(store, project_id, task_id, token):
         raise Problem("A valid task ID and private lease token are required.", 409)
     with store.db() as db:
         claim = dict(store._check_claim(db, task_id, token, project_id))
-        action = store._next(store._project(db, project_id), claim["scene_id"])
+        action = store._claim_action(db, store._project(db, project_id), task_id, claim["scene_id"])
         if action["state"] != "ready" or action.get("needs_scene"):
             raise Problem("The claimed stage is not ready for supporting work.", 409)
     return claim, action
