@@ -46,7 +46,7 @@ def number(value, name):
     return float(value)
 
 
-def validate(source):
+def validate(source, *, allow_blank_voices=False):
     if not isinstance(source, dict):
         raise ValueError("Source must be an object")
     lines = source.get("lines")
@@ -74,8 +74,8 @@ def validate(source):
         safe_id(key)
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", char["color"]):
             raise ValueError(f"Invalid color for {key}")
-        if not isinstance(char.get("voice"), str) or not char["voice"]:
-            raise ValueError(f"A scratch voice is required for {key}")
+        if not isinstance(char.get("voice"), str) or (not allow_blank_voices and any(line.get("character") == key for line in lines) and not char["voice"]):
+            raise ValueError(f"A scratch voice is required for spoken character {key}")
         rate = char.get("rate", 0)
         if isinstance(rate, bool) or not isinstance(rate, int) or not -10 <= rate <= 10:
             raise ValueError(f"{key} rate must be an integer from -10 to 10")
@@ -258,7 +258,7 @@ def render(source_path, output_root):
             "note": "Local preparation only. Character references, approved Blender renders, provider validation, hosted media and explicit generation approval are still required."}
     dump(out / "wan-plan.json", plan)
     report = {**source, "lines": lines, "source_sha256": digest, "built_at": datetime.now(timezone.utc).isoformat(),
-              "engine": " / ".join(sorted(set(line_engines.values()))) or "supplied PCM recordings",
+              "engine": " / ".join(sorted(set(line_engines.values()))) or "deliberate silent PCM",
               "temporary_only": True, "sample_rate": RATE,
               "actual_duration": length / RATE, "mix_gain": gain,
               "peak_dbfs": 20 * math.log10(max(abs(v) for v in mixed) / 32768) if any(mixed) else None,

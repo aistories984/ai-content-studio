@@ -11,8 +11,9 @@ import shutil
 import threading
 
 from scripts import scratch_audio as scratch, speech
+from .audio_contracts import validate_source
 from .media import inspect_media
-from .store import EXTENSIONS, Problem, direction_hash, encode, text, workflow_for
+from .store import EXTENSIONS, Problem, direction_hash, encode, workflow_for
 
 # redirect_stdout is process-wide. Serialize the local renderer across callers.
 _RENDER_LOCK = threading.Lock()
@@ -95,18 +96,14 @@ class AudioService:
         snapshot = encode({'direction': direction_hash(p), 'scene': scene, 'sources': sorted(sources)})
         return snapshot, tuple(sorted(inputs)), target, scene
 
-    def _source(self, source, scene, allow_recordings, token):
+    def _source(self, source, scene, allow_recordings, token, allow_silent=False):
         try:
-            raw = encode(source)
-            if not isinstance(source, dict) or len(raw.encode('utf-8')) > 50000:
-                raise ValueError('Provide a scratch audio source under 50 KB.')
+            raw = validate_source(source)
             if token and token in raw:
                 raise ValueError('Private task tokens must not appear in audio source.')
             # Copy through finite JSON: callers cannot mutate an already queued source.
             source = json.loads(raw)
-            scratch.validate(source)
-            text(source.get('title'), 'Audio title', 160, True)
-            if not source['lines']:
+            if not source['lines'] and not allow_silent:
                 raise ValueError('Enter at least one actual screenplay dialogue line.')
             if source['target_duration'] != scene['duration']:
                 raise ValueError('The source duration must match the selected scene package.')
@@ -147,7 +144,10 @@ class AudioService:
             raise Problem('A valid task ID and private lease token are required.', 409)
         with self.store.db() as db:
             snapshot, inputs, target, scene = self._context(db, project_id, scene_id, task_id, token)
-        raw, recordings, bindings = self._source(source, scene, task_id is not None, token)
+            from .story import StoryService, enrolled
+            StoryService(self.store).guard_audio(db, project_id, scene_id, source)
+            allow_silent = bool(enrolled(db, project_id)) and not source.get('lines')
+        raw, recordings, bindings = self._source(source, scene, task_id is not None, token, allow_silent=allow_silent)
         # Recheck after voice discovery/import validation, before opening a job.
         with self.store.db() as db:
             current = self._context(db, project_id, scene_id, task_id, token)
@@ -167,6 +167,8 @@ class AudioService:
         return self.execute(self._prepare(project_id, scene_id, source, task_id, token))
 
     def _guard(self, prepared, db, current_project=None, *, check_target=True, source_paths=(), file_hashes=()):
+        from .story import StoryService
+        StoryService(self.store).guard_audio(db, prepared.project_id, prepared.scene_id, json.loads(prepared.source_json))
         current = self._context(db, prepared.project_id, prepared.scene_id, prepared.task_id, prepared.token)
         if prepared.snapshot != current[0] or prepared.inputs != current[1] or (check_target and prepared.target != current[2]):
             raise Problem('Scene, approved screenplay inputs or audio version changed during synthesis. Outputs are retained; refresh before rerendering.', 409)

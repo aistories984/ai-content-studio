@@ -116,6 +116,206 @@ async def select_research(research_id: str, request: Request):
     return await asyncio.to_thread(ResearchService(store).select_idea, research_id, report_id, idea_id, body["payload"])
 
 
+
+@app.get("/api/projects/{project}/story")
+def story_state(project: str):
+    from .story import StoryService
+    return StoryService(store).get_story(project)
+
+
+@app.post("/api/projects/{project}/story/start")
+async def story_start(project: str, request: Request):
+    from .story import StoryService
+    from .story_contracts import fields
+    body = await research_body(request)
+    fields(body, {"context", "expected_revision", "task_id", "token"}, {"context", "expected_revision"})
+    if ("task_id" in body) != ("token" in body):
+        raise Problem("Supply both task_id and token.")
+    return await asyncio.to_thread(StoryService(store).start_story, project, body["context"], body["expected_revision"], body.get("task_id"), body.get("token"))
+
+
+@app.post("/api/projects/{project}/story/premise")
+@app.post("/api/projects/{project}/story/image-requests")
+@app.post("/api/projects/{project}/story/image-attempts")
+@app.post("/api/projects/{project}/story/image-results")
+@app.post("/api/projects/{project}/story/screenplay")
+async def story_write(project: str, request: Request):
+    from .story import StoryService
+    from .story_contracts import fields
+    body = await research_body(request)
+    operation = request.url.path.rsplit("/", 1)[1]
+    methods = {"premise": ("save_story_premise", "source"), "image-requests": ("save_story_image_request", "source"),
+               "image-attempts": ("begin_story_image_attempt", "request_version_id"), "image-results": ("record_story_image_attempt", "attempt_id"),
+               "screenplay": ("save_story_screenplay", "source")}
+    method, key = methods[operation]
+    keys = {key, "task_id", "token"} | ({"result"} if operation == "image-results" else set())
+    fields(body, keys, keys)
+    arguments = [project, body[key]] + ([body["result"]] if operation == "image-results" else []) + [body["task_id"], body["token"]]
+    return await asyncio.to_thread(getattr(StoryService(store), method), *arguments)
+
+
+@app.post("/api/projects/{project}/story/images")
+async def story_images(project: str, request: Request):
+    import tempfile
+    from .story import StoryService
+    from .story_contracts import fields, MAX_JSON
+    if not request.headers.get("content-type", "").startswith("multipart/form-data"):
+        raise Problem("Use multipart payload JSON and ordered files; browser host paths are not accepted.")
+    form = await request.form(max_files=10, max_fields=1, max_part_size=MAX_JSON)
+    try:
+        if set(form) - {"payload", "files"} or len(form.getlist("payload")) != 1:
+            raise Problem("Supply one payload and ordered files only.")
+        raw = form.get("payload", "")
+        if not isinstance(raw, str) or len(raw.encode()) > MAX_JSON: raise Problem("Invalid image payload.")
+        body = production.load_finite_json(raw)
+        fields(body, {"source", "task_id", "token"}, {"source", "task_id", "token"})
+        work = store.root / "work"
+        work.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="story-upload-", dir=work) as folder:
+            paths = []
+            for i, upload in enumerate(form.getlist("files")):
+                if not hasattr(upload, "read"): raise Problem("Upload image bytes as files.")
+                data = await upload.read(25 * 1024 * 1024 + 1)
+                if len(data) > 25 * 1024 * 1024: raise Problem("Each image must be at most 25 MB.")
+                path = Path(folder) / f"upload-{i}"
+                path.write_bytes(data)
+                paths.append(str(path))
+            return await asyncio.to_thread(StoryService(store).register_story_images, project, body["source"], paths, body["task_id"], body["token"])
+    finally:
+        await form.close()
+
+
+
+@app.get("/api/projects/{project}/production-assets/{scene}")
+def production_assets_state(project: str, scene: str):
+    from .production_assets import ProductionAssetsService
+    return ProductionAssetsService(store).get_production_assets(project, scene)
+
+
+async def bounded_asset_stream(request, limit):
+    consumed = 0
+    async for chunk in request.stream():
+        consumed += len(chunk)
+        if consumed > limit:
+            raise Problem("Production asset upload exceeds the request limit.", 413)
+        yield chunk
+
+
+@app.post("/api/projects/{project}/production-assets/{scene}/image-requests")
+@app.post("/api/projects/{project}/production-assets/{scene}/image-attempts")
+@app.post("/api/projects/{project}/production-assets/{scene}/image-results")
+async def production_assets_json(project: str, scene: str, request: Request):
+    from .asset_contracts import MAX_JSON, closed, parse_json, portable
+    from .production_assets import ProductionAssetsService
+    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
+        raise Problem("Use a JSON production asset request.")
+    raw = bytearray()
+    async for chunk in bounded_asset_stream(request, MAX_JSON):
+        raw.extend(chunk)
+    body = parse_json(raw)
+    service = ProductionAssetsService(store)
+    methods = {"image-requests": (service.save_asset_image_request, ("source",)),
+               "image-attempts": (service.begin_asset_image_attempt, ("request_version_id",)),
+               "image-results": (service.record_asset_image_attempt, ("attempt_id", "result"))}
+    method, keys = methods[request.url.path.rsplit("/", 1)[1]]
+    closed(body, *keys, "task_id", "token")
+    portable([body[key] for key in keys], (DIRECTOR_TOKEN,))
+    return await asyncio.to_thread(method, project, scene, *(body[key] for key in keys), body["task_id"], body["token"])
+
+
+@app.post("/api/projects/{project}/production-assets/{scene}/visuals")
+@app.post("/api/projects/{project}/production-assets/{scene}/final-audio")
+async def production_assets_upload(project: str, scene: str, request: Request):
+    import tempfile
+    from python_multipart.exceptions import MultipartParseError
+    from starlette.datastructures import UploadFile
+    from starlette.formparsers import MultiPartException, MultiPartParser
+    from .asset_contracts import (MAX_AUDIO_SAMPLES, MAX_FILES, MAX_IMAGE, MAX_JSON, MAX_SUBMISSION,
+                                  closed, parse_json, portable)
+    from .production_assets import ProductionAssetsService
+
+    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "multipart/form-data":
+        raise Problem("Use a multipart manifest and ordered file bytes.")
+    audio = request.url.path.endswith("/final-audio")
+    per_file = MAX_AUDIO_SAMPLES * 2 + 65536 if audio else MAX_IMAGE
+
+    class AssetMultipart(MultiPartParser):
+        current_size = 0
+        file_bytes = 0
+        complete = False
+
+        def on_part_begin(self):
+            self.current_size = 0
+            super().on_part_begin()
+
+        def on_part_data(self, data, start, end):
+            if self._current_part.file is not None:
+                self.current_size += end - start
+                self.file_bytes += end - start
+                if self.current_size > per_file or self.file_bytes > MAX_SUBMISSION:
+                    raise MultiPartException("Production asset file limit exceeded.")
+            super().on_part_data(data, start, end)
+
+        def on_header_field(self, data, start, end):
+            if len(self._current_partial_header_name) + end - start > 128:
+                raise MultiPartException("Oversized multipart header.")
+            super().on_header_field(data, start, end)
+
+        def on_header_value(self, data, start, end):
+            if len(self._current_partial_header_value) + end - start > 4096:
+                raise MultiPartException("Oversized multipart header.")
+            super().on_header_value(data, start, end)
+
+        def on_header_end(self):
+            if len(self._current_part.item_headers) >= 16:
+                raise MultiPartException("Oversized multipart header list.")
+            super().on_header_end()
+
+        def on_end(self):
+            self.complete = True
+
+    parser = AssetMultipart(request.headers, bounded_asset_stream(request, MAX_SUBMISSION + MAX_JSON + 2 * 1024 * 1024),
+                            max_files=MAX_FILES, max_fields=1, max_part_size=MAX_JSON)
+    form = None
+    try:
+        form = await parser.parse()
+        if not parser.complete or set(form) - {"manifest", "files"} or len(form.getlist("manifest")) != 1:
+            raise Problem("Supply one multipart manifest and ordered files only.")
+        raw = form.get("manifest")
+        uploads = form.getlist("files")
+        if not isinstance(raw, str) or len(raw.encode()) > MAX_JSON or any(not isinstance(upload, UploadFile) for upload in uploads):
+            raise Problem("Provide JSON manifest text and binary files.")
+        body = closed(parse_json(raw), "source", "task_id", "token")
+        portable(body["source"], (DIRECTOR_TOKEN,))
+        work = store.root / "work"
+        work.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="asset-upload-", dir=work) as folder:
+            paths = []
+            for i, upload in enumerate(uploads):
+                path = Path(folder) / f"upload-{i}"
+                with path.open("wb") as target:
+                    while chunk := await upload.read(1024 * 1024):
+                        target.write(chunk)
+                paths.append(str(path))
+            service = ProductionAssetsService(store)
+            method = service.register_final_audio if audio else service.register_asset_visuals
+            return await asyncio.to_thread(method, project, scene, body["source"], paths, body["task_id"], body["token"])
+    except (MultiPartException, MultipartParseError):
+        raise Problem("Malformed multipart body or production asset upload limit exceeded.") from None
+    finally:
+        if form is not None:
+            await form.close()
+        else:
+            for temporary in parser._files_to_close_on_error:
+                temporary.close()
+
+
+@app.get("/api/projects/{project}/story/audio-draft")
+def story_audio_draft(project: str, scene_id: str):
+    from .story import StoryService
+    return StoryService(store).get_story_audio_draft(project, scene_id)
+
+
 @app.get("/api/projects")
 def projects():
     return store.list_projects()

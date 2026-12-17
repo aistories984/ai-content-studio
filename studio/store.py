@@ -100,6 +100,10 @@ class Store:
             initialize_schema(db)
             from .research import initialize_schema as initialize_research
             initialize_research(db)
+            from .story import initialize_schema as initialize_story
+            initialize_story(db)
+            from .production_assets import initialize_schema as initialize_assets
+            initialize_assets(db)
 
     @contextmanager
     def db(self, write=False):
@@ -204,6 +208,9 @@ class Store:
     def save_scene(self, project, payload, key=None):
         with self.db(True) as db:
             project_record = self.required(db, "projects", project)
+            from .story import enrolled
+            if enrolled(db, project):
+                raise Problem("Managed scenes are activated only by human screenplay approval. Create a screenplay revision.", 409)
             old = self.required(db, "scenes", key) if key else None
             if old and (old["project_id"] != project or payload.get("expected_revision") != old["revision"]):
                 raise Problem("Scene changed or belongs to another project.", 409)
@@ -275,6 +282,13 @@ class Store:
                 if decision == "approved" and artifact["id"] not in approved:
                     approved[artifact["id"]] = v["id"]
                 artifact["versions"].append(v)
+        from .story import enrolled, managed_version_stale
+        from .production_assets import managed_version_stale as asset_version_stale
+        managed = bool(enrolled(db, key))
+        integrity_cache = {}
+        asset_file_cache = set()
+        artifacts_by_id = {a["id"]: a for a in p["artifacts"]}
+        p["story_workflow"] = "Managed active-session comic and screenplay" if managed else "Manual story workflow — structured production unverified"
         def stale(version_id, trail=None):
             trail = set(trail or ())
             if version_id in trail:
@@ -283,6 +297,13 @@ class Store:
             v = versions.get(version_id)
             if not v:
                 return True
+            if managed:
+                if version_id not in integrity_cache:
+                    artifact = artifacts_by_id[v["artifact_id"]]
+                    integrity_cache[version_id] = (managed_version_stale(self, db, key, artifact, v, versions)
+                                                   or asset_version_stale(self, db, key, artifact, v, versions, asset_file_cache))
+                if integrity_cache[version_id]:
+                    return True
             if v.get("direction_hash") and v["direction_hash"] != direction_hash(p):
                 return True
             for source in v.get("inputs", []):
@@ -339,7 +360,7 @@ class Store:
             return {"stage": stage["id"], "name": stage["name"], "state": "awaiting_review" if waiting else "ready", "instruction": stage["instruction"], "deliverable": stage["deliverable"], "checks": stage["checks"], "inputs": inputs, "scene_id": scene_id, "needs_scene": stage["scope"] == "scene" and not scene_id, "feedback": [r for a in items for v in a["versions"][:1] for r in v["reviews"]], "review_versions": [a["latest"]["id"] for a in waiting]}
         return {"stage": "complete", "name": "Complete", "state": "complete", "inputs": [], "instruction": "All required stages have approved artifacts."}
 
-    def add_version(self, project, payload, uploaded=None, actor="director", enforce_gate=False, *, guard=None):
+    def add_version(self, project, payload, uploaded=None, actor="director", enforce_gate=False, *, guard=None, _story_receipt=None, _asset_receipt=None):
         kind = payload.get("kind", "notes")
         selected_workflow = workflow_for(self.project(project))
         stage = payload.get("stage", selected_workflow["stages"][0]["id"])
@@ -377,8 +398,12 @@ class Store:
             else:
                 artifact_id = ident("artifact")
                 db.execute("INSERT INTO artifacts VALUES(?,?,?,?,?,?,?)", (artifact_id, project, scene_id, kind, stage, title, now()))
+            from .story import guard_managed_registration
+            guard_managed_registration(db, project, kind, stage, artifact_id, _story_receipt)
+            from .production_assets import guard_registration
+            guard_registration(db, project, kind, stage, artifact_id, metadata, _asset_receipt)
             if enforce_gate:
-                eligible = self._next(p, scene_id)
+                eligible = self._claim_action(db, p, payload.get("task_id"), scene_id)
                 if eligible["stage"] != stage or eligible["state"] != "ready":
                     raise Problem(f"The next permitted action is {eligible['name']} ({eligible['state']}).", 409)
                 if eligible.get("needs_scene"):
@@ -395,6 +420,8 @@ class Store:
                 dep = db.execute("SELECT a.project_id,a.id FROM versions v JOIN artifacts a ON a.id=v.artifact_id WHERE v.id=?", (source,)).fetchone()
                 if not dep or dep["project_id"] != project or dep["id"] == artifact_id:
                     raise Problem("Input versions must belong to this project and another artifact.")
+            if guard is not None and _asset_receipt is not None:
+                guard(db, p)
             files = []
             if previous and payload.get("inherit_files", True):
                 files = json.loads(previous["data"]).get("files", [])
@@ -422,12 +449,16 @@ class Store:
                     files.append({"name": Path(filename).name, "path": dest.relative_to(self.root).as_posix(), "mime": mime, "size": size, "sha256": hashlib.sha256(dest.read_bytes()).hexdigest()})
             if not (files or content or prompt):
                 raise Problem("Add a file, script, notes or prompt before saving.")
-            if guard is not None:
+            if guard is not None and _asset_receipt is None:
                 guard(db, p)
             version = {"content": content, "prompt": prompt, "metadata": metadata, "inputs": list(dict.fromkeys(inputs)), "files": files, "author": actor, "submitted": False, "scene_id": scene_id, "scene_revision": scene["revision"] if scene else None, "direction_hash": direction_hash(p), "task_id": payload.get("task_id")}
             version["hash"] = hashlib.sha256(encode(version).encode()).hexdigest()
             number = previous["number"] + 1 if previous else 1
             db.execute("INSERT INTO versions VALUES(?,?,?,?,?)", (version_id, artifact_id, number, encode(version), now()))
+            if _story_receipt is not None:
+                _story_receipt(db, artifact_id, version_id)
+            if _asset_receipt is not None:
+                _asset_receipt(db, artifact_id, version_id)
             self.event(db, project, "artifact", f"Saved {title} v{number}", actor)
         return {"artifact_id": artifact_id, "version_id": version_id, "number": number}
 
@@ -469,9 +500,12 @@ class Store:
         if v["stale"]:
             issues.append("Approved inputs or scene direction changed. Create a reviewed replacement version.")
         for index, file in enumerate(v["files"]):
-            path, _ = self.file_path(version_id, index)
-            if hashlib.sha256(path.read_bytes()).hexdigest() != file["sha256"]:
-                issues.append(f"File integrity changed: {file['name']}")
+            try:
+                path, _ = self.file_path(version_id, index)
+                if hashlib.sha256(path.read_bytes()).hexdigest() != file["sha256"]:
+                    raise ValueError
+            except (Problem, OSError, ValueError):
+                issues.append(f"Registered file is missing or changed: {file['name']}")
         if v["files"]:
             passed.append("Registered file hashes verified")
         images = [f for f in v["files"] if f["mime"].startswith("image/")]
@@ -506,6 +540,8 @@ class Store:
         if media and a["kind"] in ("audio", "previs", "video", "edit"):
             from .media import inspect_media
             index = next(i for i, f in enumerate(v["files"]) if f["mime"].startswith(("audio/", "video/")))
+            if v["metadata"].get("production_assets", {}).get("role") == "final_audio":
+                index = v["metadata"]["audition_file_index"]
             try:
                 measured = inspect_media(self.file_path(version_id, index)[0])
                 actual = measured.get("duration")
@@ -516,8 +552,16 @@ class Store:
                 scene = next((s for s in p["scenes"] if s["id"] == a["scene_id"]), None)
                 if actual and scene and a["kind"] in ("audio", "previs", "video") and abs(actual-scene["duration"]) > 1/30:
                     issues.append("Media duration does not match the scene package.")
-            except (ValueError, OSError, KeyError) as error:
-                issues.append(f"Could not inspect media: {error}")
+            except (Problem, ValueError, OSError, KeyError):
+                issues.append("Registered media could not be inspected.")
+        from .story import validate_managed_artifact
+        from .production_assets import validate_asset_review
+        with self.db() as db:
+            try:
+                validate_managed_artifact(self, db, p, a, v)
+                validate_asset_review(self, db, p, a, v)
+            except (Problem, OSError, ValueError, KeyError, TypeError) as error:
+                issues.append(str(error))
         if not issues:
             passed.append("Artifact structure is ready for human review")
         return {"passed": not issues, "checks": passed, "issues": issues, "human_review_required": True}
@@ -784,8 +828,13 @@ class Store:
         with self.db(True) as db:
             row = self.required(db, "versions", version_id)
             value = json.loads(row["data"])
-            if guard is not None:
-                guard(db, self._project(db, record["project_id"]))
+            from .production_assets import find_version, receipt_for, validate_asset_review
+            if guard is not None or receipt_for(db, version_id):
+                p = self._project(db, record["project_id"])
+                if guard is not None:
+                    guard(db, p)
+                a, v = find_version(p, version_id)
+                validate_asset_review(self, db, p, a, v, approving=True)
             value["submitted"] = True
             db.execute("UPDATE versions SET data=? WHERE id=?", (encode(value), version_id))
             self.event(db, record["project_id"], "review", f"Submitted {record['artifact']['title']} v{row['number']} for review", actor)
@@ -812,6 +861,9 @@ class Store:
         if anchor.get("seconds") is not None:
             numeric(anchor["seconds"], "Timecode", 0, 86400)
         with self.db(True) as db:
+            from .production_assets import ProductionAssetsService, receipt_for, validate_asset_review
+            if receipt_for(db, version_id):
+                ProductionAssetsService(self)._private(db, [note, anchor])
             if decision == "approved":
                 current = self._project(db, record["project_id"])
                 current_artifact = next(a for a in current["artifacts"] if a["id"] == record["artifact"]["id"])
@@ -823,16 +875,47 @@ class Store:
                     stages = stage_ids(current)
                     if stages.index(current_artifact["stage"]) > (stages.index(eligible["stage"]) if eligible["stage"] in stages else len(stages)):
                         raise Problem(f"Approve {eligible['name']} first.", 409)
+                from .story import before_approval
+                before_approval(self, db, current, current_artifact, current_version)
+                validate_asset_review(self, db, current, current_artifact, current_version, approving=True)
             db.execute("INSERT INTO reviews VALUES(?,?,?,?,?,?)", (ident("review"), version_id, decision, note, encode(anchor), now()))
             self.event(db, record["project_id"], "decision", f"{decision.replace('_',' ').capitalize()}: {record['artifact']['title']} v{record['version']['number']}")
         return {"decision": decision, "version_id": version_id}
 
-    def claim(self, project, owner, scene_id=None, seconds=900):
+    def _claim_action(self, db, project, task_id=None, scene_id=None):
+        row = db.execute("SELECT data FROM task_context WHERE task_id=?", (task_id,)).fetchone() if task_id else None
+        context = json.loads(row[0]) if row else {}
+        if context.get("managed_boards"):
+            from .production_assets import boards_action
+            return boards_action(db, project, scene_id)
+        if context.get("story_stage"):
+            from .story import enrolled, stage_action
+            if not enrolled(db, project["id"]):
+                raise Problem("Explicit managed enrollment is required for story revisions.", 409)
+            return stage_action(project, context["story_stage"])
+        return self._next(project, scene_id)
+
+    def claim(self, project, owner, scene_id=None, seconds=900, stage=None):
         owner = text(owner, "Agent name", 100, True)
         numeric(seconds, "Lease seconds", 30, 3600)
         with self.db(True) as db:
             p = self._project(db, project)
-            action = self._next(p, scene_id)
+            from .production_assets import boards_action, managed_board_override, verify_boards_claim
+            managed_boards = managed_board_override(db, p, scene_id, stage)
+            if managed_boards:
+                action = boards_action(db, p, scene_id)
+            elif stage is not None:
+                from .story import enrolled, stage_action
+                if not enrolled(db, project) or scene_id is not None:
+                    raise Problem("Stage override is available only for managed project story revisions.", 409)
+                action = stage_action(p, stage)
+            else:
+                action = self._next(p, scene_id)
+                if managed_board_override(db, p, scene_id, action["stage"]):
+                    managed_boards = True
+                    action = boards_action(db, p, scene_id)
+            if managed_boards:
+                verify_boards_claim(self, db, p, scene_id)
             if action["state"] != "ready" or action.get("needs_scene"):
                 raise Problem("This work is awaiting review, complete, or needs a scene selection.", 409)
             if next(s for s in workflow_for(p)["stages"] if s["id"] == action["stage"])["scope"] == "project":
@@ -844,6 +927,10 @@ class Store:
             db.execute("INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?)", (key, project, scene_id, action["stage"], owner, token, time.time()+seconds, "claimed", encode(action["inputs"]), now()))
             scene = next((s for s in p["scenes"] if s["id"] == scene_id), None)
             context = {"direction_hash": direction_hash(p), "scene_revision": scene["revision"] if scene else None}
+            if managed_boards:
+                context["managed_boards"] = True
+            elif stage is not None:
+                context["story_stage"] = stage
             db.execute("INSERT INTO task_context VALUES(?,?)", (key, encode(context)))
             self.event(db, project, "agent", f"{owner} claimed {action['name']}", owner)
         return {"task_id": key, "token": token, "expires_in": seconds, "action": action}
@@ -858,7 +945,7 @@ class Store:
         scene = next((s for s in p["scenes"] if s["id"] == claim["scene_id"]), None)
         if context.get("direction_hash") != direction_hash(p) or context.get("scene_revision") != (scene["revision"] if scene else None):
             raise Problem("Creative direction changed. Release this task and claim it again.", 409)
-        action = self._next(p, claim["scene_id"])
+        action = self._claim_action(db, p, key, claim["scene_id"])
         if action["stage"] != claim["stage"] or set(action.get("inputs", [])) != set(json.loads(claim["inputs"])):
             raise Problem("Task inputs changed. Refresh and claim a new task.", 409)
         return claim
@@ -947,6 +1034,12 @@ class Store:
                 archive.writestr("film-production.json", encode(FilmService(self).get_state(project)))
                 from .research import ResearchService
                 archive.writestr("research.json", encode(ResearchService(self).project_research(project)))
+                from .story import StoryService
+                story = StoryService(self).get_story(project)
+                archive.writestr("story-production.json", encode(story))
+                if story["managed"]:
+                    from .production_assets import ProductionAssetsService
+                    archive.writestr("production-assets.json", encode(ProductionAssetsService(self).portable_manifest(project)))
             archive.writestr("README.txt", "Director Studio project export. project.json includes version hashes, prompts, reviews and dependency IDs. Files under assets/ are immutable sources. timeline.json records editable in/out points. Secrets and API credentials are not included.\n")
             included = set()
             for a in p["artifacts"]:

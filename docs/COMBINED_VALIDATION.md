@@ -1,5 +1,32 @@
 # Combined repository validation
 
+## Comic and screenplay completion — November 24, 2026
+
+Item 2 is **Done for the selected active-session software workflow**. All code remains local, unstaged and uncommitted on `feature/flow-video-automation`, user HEAD `bbf8ea4`. Real pilot approvals and items 3–9 remain unfinished. Earlier dated sections below are historical.
+
+| Check | Fresh result / evidence |
+| --- | --- |
+| Full Python/native/media suite | **239 PASS, no skips, 92.493 sec**, `.tools/2026-11-24-story-final-tests.log` |
+| Production build | TypeScript/Vite PASS, `.tools/2026-11-24-story-build.log` |
+| Six isolated browser flows | Story, dashboard, production/helpers, film/spending, native audio and research PASS; `.tools/2026-11-24-story-{story,dashboard,production,film,audio,research}-browser.log` |
+| Retained actual-art UI | Ten original 1024×1536 pages in order, screenplay and three canonical dialogue drafts with blank voices, desktop/mobile, no edits/approvals/generation; `.tools/2026-11-24-story-art-ui.log` |
+| Independent final review | Sole grouped F1 fixed; spec and quality PASS, no new/open item 2 findings; `.superpowers/sdd/2026-11-08-comic-screenplay/final-fix-review.md` |
+| Reopened Studio | HTTP200,41 agent operations, same two user projects/unmanaged/zero active jobs, no seeding; `.tools/2026-11-24-studio-readonly-check.json` |
+
+The final fix puts the canonical screenplay-to-audio projection and structural/envelope validator in shared pure contracts. The original 174-character title,101-line package and55,959-byte silent draft now fail before registration/inside transactional approval with no partial activation. Exact160-character/100-line/UTF-8 boundaries, casting growth, source tampering and deliberately silent packages are covered. The downstream50,000-byte maximum remains; managed drafts reserve4,096 serialized UTF-8 bytes in aggregate per package for voice/pacing/optional PCM path controls, including escaping and revision headroom. Canonical content is never truncated. Very long controls can require shorter IDs/paths; after activation, package IDs/order and total runtime stay fixed, and incompatible revisions require a new project.
+
+Normal Studio use is enrollment, exact media/evidence inspection, active-agent handoff and human review; agents author/import through existing CLI/MCP/shared APIs. Actual generated comic art and an authored adaptation were exercised in isolated QA, including ten natural shots/three8-second packages/nonblank dialogue. No user pilot creative approval or provider spending occurred. The known Starlette/httpx TestClient deprecation warning remains nonblocking/unsuppressed; Windows native execution was not available (its boundaries are mocked). Final boards/references/audio casting, Blender, live Flow generation/downloads, final rendering/delivery and real-video acceptance remain separate unfinished obligations. No publishing, unattended automation or revenue result is claimed.
+
+## Comic and screenplay backend — November 10, 2026
+
+Item2 remains In progress until independent UI/final review and any reviewed fixes finish. The final frozen-build story flow and regressions pass. Backend Task1 is independently reviewed and verified: **227 tests passed, no skips,64.380seconds**, `.tools/2026-11-10-story-fix-1-full.log`. The review found pending image-request drafts incorrectly invalidated approved comic/script/audio and three malformed-input500 paths. Both were reproduced, fixed with focused RED/GREEN and accepted in scoped spec/quality re-review. Evidence: `.superpowers/sdd/2026-11-08-comic-screenplay/task-1-report.md`, `task-1-review.md`, `task-1-fix-1-review.md`.
+
+Managed enrollment, actual helper-backed premise, exact image request/attempts, decoded sample/ten-page comic, structured screenplay, atomic human-approved scene activation, revision history and canonical audio drafts share41CLI/MCP operations. No agent approval was added. Imported/generated image provenance is explicit; missing/unknown results block unsafe retries. New requests require latest exact authorization; pending/rejected drafts preserve the active approved plan.
+
+Separate local actual-art QA uses ten real imagegen pages, retained original bytes/prompts/hashes and an authored approved-comic adaptation. An exact sample attempt was recorded before generation. Supplied earlier pages are honestly labeled imports. Isolated technical approval created ten natural shots, three8-second package scenes and three nonblank English dialogue drafts with blank voices. These are technical QA decisions, not user pilot approvals. All evidence remains ignored/local under `.tools/story-qa/`; real artwork is not regenerated on resume. Actual-art dashboard display proof passed November10: ten original1024x1536images in order, readable screenplay, three canonical nonblank dialogue drafts with blank voices, desktop/mobile/no pageerrors. Root inspected comic/mobile screenshots. Source scenes/artifactcounts stayed unchanged. `.tools/story-qa/actual-ui-verification.md` retains the command/build hash/screenshots.
+
+No user project, Flow credit, account, upload or real-video acceptance was involved. Boards, Blender, live Flow/downloads, final film delivery and real pilot acceptance remain unfinished.
+
 ## Research → ideas verification — November 8, 2026
 
 | Check | Result |

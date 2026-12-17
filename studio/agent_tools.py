@@ -81,9 +81,9 @@ def get_next_action(project_id: str, scene_id: str | None = None) -> dict:
     return database().next_action(project_id, scene_id)
 
 
-def claim_task(project_id: str, agent_name: str, scene_id: str | None = None) -> dict:
+def claim_task(project_id: str, agent_name: str, scene_id: str | None = None, stage: str | None = None) -> dict:
     """Claim one available stage for 15 minutes. Keep the returned token private."""
-    return database().claim(project_id, agent_name, scene_id)
+    return database().claim(project_id, agent_name, scene_id, stage=stage)
 
 
 def heartbeat(task_id: str, token: str) -> dict:
@@ -226,4 +226,97 @@ def save_research_report(research_id: str, payload: dict) -> dict:
     return ResearchService(database()).save_report(research_id, payload)
 
 
-TOOLS = {fn.__name__: fn for fn in (create_research_request, list_research_requests, get_research_request, save_research_report, list_projects, get_project, get_next_action, claim_task, heartbeat, register_artifact, validate_artifact, submit_for_review, finish_task, save_scene, get_workflow, list_workflows, get_artifact, prepare_generation, export_project, reserve_flow_attempt, record_flow_result, extract_sprites, create_production_project, get_production_handoff, run_youtube_tool, get_film_state, record_film_capability, prepare_film_package, reserve_film_attempt, record_film_result, get_speech_capabilities, render_scratch_audio)}
+
+def start_story(project_id: str, context: dict, expected_revision: int, task_id: str, token: str) -> dict:
+    """Enroll a new Flow film with immutable local narrator direction under a live premise lease."""
+    from .story import StoryService
+    if not task_id or not token: raise Problem("A live premise lease is required.", 409)
+    return StoryService(database()).start_story(project_id, context, expected_revision, task_id, token)
+
+
+def get_story(project_id: str) -> dict:
+    """Read exact managed story sources, reviews, requests, attempts and active scene history."""
+    from .story import StoryService
+    return StoryService(database()).get_story(project_id)
+
+
+def save_story_premise(project_id: str, source: dict, task_id: str, token: str) -> dict:
+    """Score five hooks/ten titles with actual local helpers and submit the exact premise for review."""
+    from .story import StoryService
+    return StoryService(database()).save_story_premise(project_id, source, task_id, token)
+
+
+def save_story_image_request(project_id: str, source: dict, task_id: str, token: str) -> dict:
+    """Save exact prompts/references/allowance for separate human image request authorization."""
+    from .story import StoryService
+    return StoryService(database()).save_story_image_request(project_id, source, task_id, token)
+
+
+def begin_story_image_attempt(project_id: str, request_version_id: str, task_id: str, token: str) -> dict:
+    """Record an authorized image attempt before active-agent imagegen; never invokes generation."""
+    from .story import StoryService
+    return StoryService(database()).begin_story_image_attempt(project_id, request_version_id, task_id, token)
+
+
+def record_story_image_attempt(project_id: str, attempt_id: str, result: dict, task_id: str, token: str) -> dict:
+    """Append honest succeeded/failed/unknown evidence; unresolved outcomes block retries."""
+    from .story import StoryService
+    return StoryService(database()).record_story_image_attempt(project_id, attempt_id, result, task_id, token)
+
+
+def register_story_images(project_id: str, source: dict, file_paths: list[str], task_id: str, token: str) -> dict:
+    """Fully decode/import sample or ten ordered actual pages and submit for separate human review."""
+    from .story import StoryService
+    return StoryService(database()).register_story_images(project_id, source, file_paths, task_id, token)
+
+
+def save_story_screenplay(project_id: str, source: dict, task_id: str, token: str) -> dict:
+    """Validate full frame-based adaptation; only human approval atomically activates scene packages."""
+    from .story import StoryService
+    return StoryService(database()).save_story_screenplay(project_id, source, task_id, token)
+
+
+def get_story_audio_draft(project_id: str, scene_id: str) -> dict:
+    """Read canonical scene-local dialogue/actions/shots; voice casting stays explicitly unselected."""
+    from .story import StoryService
+    return StoryService(database()).get_story_audio_draft(project_id, scene_id)
+
+
+
+def get_production_assets(project_id: str, scene_id: str) -> dict:
+    """Read exact scene asset sources, attempts, visual evidence and final-audio review."""
+    from .production_assets import ProductionAssetsService
+    return ProductionAssetsService(database()).get_production_assets(project_id, scene_id)
+
+
+def save_asset_image_request(project_id: str, scene_id: str, source: dict, task_id: str, token: str) -> dict:
+    """Submit an exact image request under a scene boards lease for human review."""
+    from .production_assets import ProductionAssetsService
+    return ProductionAssetsService(database()).save_asset_image_request(project_id, scene_id, source, task_id, token)
+
+
+def begin_asset_image_attempt(project_id: str, scene_id: str, request_version_id: str, task_id: str, token: str) -> dict:
+    """Reserve one human-approved image call. This operation does not invoke the tool."""
+    from .production_assets import ProductionAssetsService
+    return ProductionAssetsService(database()).begin_asset_image_attempt(project_id, scene_id, request_version_id, task_id, token)
+
+
+def record_asset_image_attempt(project_id: str, scene_id: str, attempt_id: str, result: dict, task_id: str, token: str) -> dict:
+    """Record returned digest declarations, failure or an unknown image-tool outcome."""
+    from .production_assets import ProductionAssetsService
+    return ProductionAssetsService(database()).record_asset_image_attempt(project_id, scene_id, attempt_id, result, task_id, token)
+
+
+def register_asset_visuals(project_id: str, scene_id: str, source: dict, file_paths: list[str], task_id: str, token: str) -> dict:
+    """Verify and register ordered originals as clean references or labeled boards for human review."""
+    from .production_assets import ProductionAssetsService
+    return ProductionAssetsService(database()).register_asset_visuals(project_id, scene_id, source, file_paths, task_id, token)
+
+
+def register_final_audio(project_id: str, scene_id: str, source: dict, file_paths: list[str], task_id: str, token: str) -> dict:
+    """Import named-source PCM WAV clips and submit the measured audition for human review."""
+    from .production_assets import ProductionAssetsService
+    return ProductionAssetsService(database()).register_final_audio(project_id, scene_id, source, file_paths, task_id, token)
+
+
+TOOLS = {fn.__name__: fn for fn in (get_production_assets, save_asset_image_request, begin_asset_image_attempt, record_asset_image_attempt, register_asset_visuals, register_final_audio, start_story, get_story, save_story_premise, save_story_image_request, begin_story_image_attempt, record_story_image_attempt, register_story_images, save_story_screenplay, get_story_audio_draft, create_research_request, list_research_requests, get_research_request, save_research_report, list_projects, get_project, get_next_action, claim_task, heartbeat, register_artifact, validate_artifact, submit_for_review, finish_task, save_scene, get_workflow, list_workflows, get_artifact, prepare_generation, export_project, reserve_flow_attempt, record_flow_result, extract_sprites, create_production_project, get_production_handoff, run_youtube_tool, get_film_state, record_film_capability, prepare_film_package, reserve_film_attempt, record_film_result, get_speech_capabilities, render_scratch_audio)}

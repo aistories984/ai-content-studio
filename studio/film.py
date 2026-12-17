@@ -245,6 +245,8 @@ class FilmService:
                 raise Problem('Reference requires explicitly reviewed clean_reference_indices and a clean still image.', 409)
             seen.add((ref['version_id'],index,role)); roles.append(role)
             clean_refs.append({'version_id':ref['version_id'], 'file_index':index, 'role':role, 'name':file['name'], 'sha256':file['sha256']})
+        from .production_assets import validate_film_references
+        validate_film_references(self.store, db, p, scene_id, selected['input_mode'], refs, versions)
         if selected['input_mode'] == 'ingredients':
             valid = all(r == 'ingredient' for r in roles)
         elif selected['input_mode'] == 'frames':

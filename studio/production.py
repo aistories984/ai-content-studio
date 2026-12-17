@@ -154,7 +154,9 @@ def _evidence(store, project, scene_id):
                 intact = True
                 for index, info in enumerate(version["files"]):
                     try:
-                        path, _ = store.file_path(version["id"], index)
+                        path = (store.root / info["path"]).resolve()
+                        if not path.is_relative_to(store.root / "assets") or not path.is_file():
+                            raise Problem("Registered helper receipt is missing.", 409)
                         raw = path.read_bytes()
                         if hashlib.sha256(raw).hexdigest() != info["sha256"]:
                             intact = False
@@ -217,13 +219,19 @@ def get_handoff(store: Store, project_id: str, scene_id: str | None = None) -> d
             selected["status"] = "has_evidence"
     blockers.extend([
         "Flow film adapter is not implemented; visible browser capability inspection and signed-in session are still required.",
-        "Image/layout, voice/audio and Blender production adapters must provide real stage deliverables.",
+        "External voice and music synthesis and Blender execution adapters are still required.",
         "Final rendering/delivery and publishing automation are not implemented; R1 upload is manual.",
     ])
-    if not brief.get("creator_voice"):
+    from .story import StoryService
+    story = StoryService(store).get_story(project_id)
+    assets = None
+    if story["managed"]:
+        from .production_assets import ProductionAssetsService
+        assets = ProductionAssetsService(store).progress(project_id)
+    if not brief.get("creator_voice") and not story.get("managed"):
         blockers.append("Creator voice/examples are missing from intake; read an available real voice profile or obtain creator examples before writing.")
     if next_action["state"] == "awaiting_review":
         blockers.append("The exact submitted version is awaiting human review; do not advance the stage.")
     return {"project_id": project_id, "workflow_id": FLOW_WORKFLOW, "brief": brief,
-            "research": research, "next_action": next_action, "skills": skills, "catalog": catalog, "evidence": evidence,
+            "research": research, "story": story, "production_assets": assets, "next_action": next_action, "skills": skills, "catalog": catalog, "evidence": evidence,
             "blockers": blockers, "automation": {"browser_ready": False, "generation_ready": False, "render_ready": False, "publish_ready": False}}

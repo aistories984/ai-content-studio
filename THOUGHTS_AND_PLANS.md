@@ -20,6 +20,20 @@ The intended product is a unified agent framework for video production, automati
 
 ## Ideas and daily notes
 
+### November 24, 2026 — Production assets and audio service
+
+- User selected item3, Production assets, as the only current build item, preserving the original nine-item numbering.
+- User wants a specific voice/music service for actual production. Exact service names are pending; do not silently substitute temporary native speech as final narration. Continue reversible asset contracts/import/review work while waiting. Service generation, rights, access and exact creative/spend decisions require real evidence before production use.
+
+### November 24, 2026 — Production assets and audio service
+
+- User selected item3, Production assets, as the only current build item, preserving the original nine-item numbering.
+- User wants a specific voice/music service for actual production. Exact service names are pending; do not silently substitute temporary native speech as final narration. Continue reversible asset contracts/import/review work while waiting. Service generation, rights, access and exact creative/spend decisions require real evidence before production use.
+
+### November 8, 2026 — Finish Comic and screenplay; new narrator voice
+
+User explicitly requested completing item 2, Comic and screenplay, following the full Director Studio diagram. User selected a new English fiction-narrator voice rather than matching an existing creator. Preserve separate premise/comic/script creative reviews; technical QA art is not approved pilot media. Use both progress trackers. Active-session generation remains the selected execution model; no paid Flow or Git publication authorization is implied.
+
 ### November 8, 2026 — One item per day, simple visible progress
 
 User explicitly reaffirmed: use both `leftoverwork.md` and `PROJECT_STATUS.md`, and finish Research → ideas now. This authorizes reversible implementation/verification within the already selected active-session R1 approach; it does not select a production idea, approve creative output or permit paid generation/Git publication.

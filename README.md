@@ -12,14 +12,14 @@ Use [leftoverwork.md](leftoverwork.md) for the simple daily nine-item checklist 
 
 Next product milestone: [SDLC agenda and four-role team](docs/sdlc/README.md), [14-ticket backlog](docs/sdlc/02-PO-BACKLOG.md), and [R1 Flow video design](docs/superpowers/specs/2026-11-03-flow-video-r1-design.md). R1 targets actual reviewed/downloaded Flow video and final delivery with manual upload; multi-account social publishing is later scope. These planning documents do not indicate that the missing automation is implemented.
 
-Local feature-branch work adds a Google Flow film project type with validated Short/long briefs, a combined-skill handoff, and an allowlisted runner for all six YouTube tools. Saved outputs carry source/input/dependency hashes and remain subject to human review. Film package snapshots, separate director package/spending decisions and conservative credit/attempt accounting have shared agent/HTTP interfaces and review screens; see [Flow film usage](docs/FLOW_FILM_WORKFLOW.md). Native temporary dialogue is also connected: explicitly select an installed voice, render measured audio/stems/cues and submit for human review through the shared guarded service. Actual image/comic/boards/Blender production, Flow browser generation, original-download verification, final rendering and publishing remain future work. Latest changes stay local and uncommitted for user review. See [combined validation](docs/COMBINED_VALIDATION.md) and [YouTube usage](docs/youtube/WORKFLOW.md).
+Local feature-branch work adds a Google Flow film project type with validated Short/long briefs, a combined-skill handoff, and an allowlisted runner for all six YouTube tools. Saved outputs carry source/input/dependency hashes and remain subject to human review. Film package snapshots, separate director package/spending decisions and conservative credit/attempt accounting have shared agent/HTTP interfaces and review screens; see [Flow film usage](docs/FLOW_FILM_WORKFLOW.md). Native temporary dialogue is also connected: explicitly select an installed voice, render measured audio/stems/cues and submit for human review through the shared guarded service. Managed story production now connects helper-backed premise, calibrated images, ten real comic pages, approved-comic screenplay, timed scenes and canonical audio drafts; see the [story guide](docs/youtube/STORY_PRODUCTION.md). The active session agent authors/imports and you review exact versions in Studio. Boards, Blender production, live Flow browser generation, original-download verification, final rendering and publishing remain unfinished. Latest changes stay local and uncommitted for user review. See [combined validation](docs/COMBINED_VALIDATION.md) and [YouTube usage](docs/youtube/WORKFLOW.md).
 
 
 Director Studio is a local AI video-production dashboard with versioned artifacts, prompts beside previews, human approval gates, scene direction, scratch audio, a rough-cut timeline, and a reusable CLI/MCP agent interface.
 
 Choose **Film** or **Game sprites** when creating a project. Both modes preserve exact artifact versions, show prompts beside outputs, and wait for human approval between stages.
 
-The film workflow connects premise, a 10-page comic, screenplay, measured temporary audio, storyboards, Blender previews, Wan generation packages, take review, and final editing. The game-sprite workflow connects asset brief, visual design, action/direction plan, clean references and motion boards, Google Flow clips, transparent sheets, playable sprite previews, and delivery.
+The selected Google Flow film workflow preserves premise, a ten-page comic, screenplay, measured temporary audio, storyboards, Blender previews, pinned generation packages, separate spending approval, take review and final editing. The original Wan mode remains available separately. The game-sprite workflow connects asset brief, visual design, action/direction plan, clean references and motion boards, Google Flow clips, transparent sheets, playable sprite previews, and delivery.
 
 ![AI Director Studio workflow from idea to finished film](docs/design/director-studio-workflow.png)
 
@@ -74,7 +74,7 @@ The **Temporary audio lab** imports the technical timing test if it has been gen
 - Exact-version approvals, requested changes, timecoded/page feedback and stale dependency tracking.
 - Local scratch dialogue generation, isolated stems, measured waveform/cues and review jobs.
 - Take selection, in/out ranges, ordered browser rough-cut playback, JSON and full project ZIP exports.
-- Eighteen shared CLI/MCP tools for different agents, with task claims and gated handoffs.
+- Forty-one shared CLI/MCP tools for different agents, with task claims and gated handoffs.
 - Game-sprite projects with animation coverage planning, exact Google Flow browser tasks, credit/attempt reservations, generation evidence, downloaded takes, atlas previews, and local video-to-sprite packing.
 
 ### Game sprites through Google Flow
@@ -93,7 +93,7 @@ When updating an existing checkout, stop its server, run `.venv\Scripts\python.e
 
 ### Production connections
 
-The film mode currently **prepares Wan request packages** and **accepts Blender previews and `.blend` files**. It does not yet upload Wan references, send paid Wan requests, animate Blender scenes automatically, or render a mastered final cut. The sprite mode prepares browser tasks and records Google Flow work performed by the user or an agent; it makes no provider API calls. Agents use their available creation and computer-control tools, then register results here. No provider credentials or paid generations were used to validate this build.
+Google Flow film mode has intake, shared skill execution, managed story contracts and local package/credit controls. Its live browser generation, original-download verification, Blender execution and mastered final render remain unfinished. The separate original Wan film mode prepares request packages and accepts Blender previews/`.blend` files; it has no paid execution adapter. The sprite mode prepares browser tasks and records Google Flow work performed by the user or an agent; it makes no provider API calls. Agents use their available creation and computer-control tools, then register results here. No provider credentials or paid generations were used to validate this build.
 
 Read the [workflow specification](docs/WORKFLOW_SPEC.md), [agent interface and MCP configuration](docs/AGENT_INTERFACE.md), and [reusable agent skill](.agents/skills/director-studio/SKILL.md). [Validation](docs/VALIDATION.md) records the checked behavior and remaining limits.
 

@@ -93,17 +93,18 @@ Trace: BA-F07/F10, BA-A01/05; SDET R1-06/09, G2. Evidence: browser/review tests;
 
 ### R1-006 — Produce research, premise, comic and screenplay handoffs
 
-**P1 · In progress: Research → ideas implemented/verified November 8; premise/comic/screenplay production remains · Owner: Developer; human creative director · Depends: R1-002/003/005**
+**P1 · Done — active-session software, November 24 · Owner: Developer; human creative director · Depends: R1-002/003/005**
 
 Story: As director, I select an original researched premise and review real visual/story artifacts.
 
-- [x] Active-session sourced research, immutable dated reports, actual channel-relative helper output, original ideas and exact human selection → production brief/handoff/export.192tests/build/five browser flows and independent reviews PASS. No background monitoring or premise approval implied; see `docs/youtube/RESEARCH.md`.
-- [ ] Configure or accept explicit supplied image/page tools; absent tooling/allowance blocks media production instead of generating placeholder completion.
-- [ ] Relevant `yt-viral` work retains dated sources and channel-relative evidence; `yt-script` uses supplied creator context and required hook tools. Preserve selections and real tool outputs.
-- [ ] Runner/import path registers actual readable ten-page comic with stable identities and a distinct full screenplay/shot/package plan; text notes do not satisfy comic completion.
-- [ ] Stage-order tests reject screenplay/generation bypass; pilot must record premise, comic and screenplay human decisions sequentially.
+- [x] Sourced research, dated reports, actual channel-relative helper output, original ideas and exact human selection into pinned briefs/handoff/export.
+- [x] Active-session imagegen or explicit supplied-file import uses exact authorized requests, reserved attempts, sample calibration and real decoded distinct ten-page comic. Missing/unknown results block dependent work; no placeholder completion.
+- [x] Relevant `yt-viral` source evidence and actual `yt-script`/`yt-package` hook/title/pairing receipts; explicit narrator context and selected hook consumed downstream.
+- [x] Distinct approved-comic screenplay/natural-shot/package plan, all ten page links, exact 30 fps timing and atomic human-approved scene activation with canonical audio drafts and retained revision history.
+- [x] Software gates reject bypass, stale/tampered evidence, invalid media and incompatible downstream audio envelopes. Dashboard and all shared interfaces verified; no agent approval tool.
+- [ ] Actual pilot premise, comic and screenplay human decisions sequentially recorded — production acceptance remains R1-014; QA approvals do not satisfy this box.
 
-Trace: BA-F02/F03/F04/F05, BA-A01; SDET R1-01/02/04. Evidence: offline actual artifact/import checks and tool tests; live pilot creative decisions in R1-014.
+Trace: BA-F02/F03/F04/F05, BA-A01; SDET R1-01/02/04. November 24:239 tests/no skips, build, six browser flows, actual-art UI and independent final scoped signoff. See `docs/COMBINED_VALIDATION.md` and `docs/youtube/STORY_PRODUCTION.md`. Active agents author/import via CLI/MCP/shared APIs; no dashboard model worker. Package order/IDs and total runtime lock after first activation; explicit controls have a per-package aggregate 4,096 serialized-byte growth allowance.
 
 ### R1-007 — Measure audio and prepare boards/references
 

@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import "./styles.css";
 import { FilmPanel } from "./FilmPanel";
+import { StoryProduction } from "./StoryProduction";
 import { ResearchPanel, ResearchReport } from "./ResearchPanel";
 
 type Json = Record<string, any>;
@@ -340,15 +341,23 @@ function App() {
   const [next, setNext] = useState<Json | null>(null),
     [busy, setBusy] = useState(false),
     [modeFilter, setModeFilter] = useState("all");
+  const projectGeneration = useRef(0), projectSelection = useRef<string | null>(null);
   async function refresh(id = project?.id) {
+    const generation = projectGeneration.current;
     const list = await api<Project[]>("/projects");
     setProjects(list);
-    if (id) setProject(await api<Project>("/projects/" + id));
+    if (id) {
+      const updated = await api<Project>("/projects/" + id);
+      if (generation === projectGeneration.current && (!projectSelection.current || projectSelection.current === id)) setProject(updated);
+    }
   }
   async function openProject(id: string) {
+    const generation = ++projectGeneration.current;
+    projectSelection.current = id;
     setLoading(true);
     try {
       const p = await api<Project>("/projects/" + id);
+      if (generation !== projectGeneration.current) return;
       setProject(p);
       setSelected("");
       setVersionId("");
@@ -358,9 +367,9 @@ function App() {
       setNav("Projects");
       localStorage.setItem("director-project", id);
     } catch (e) {
-      setError(String(e));
+      if (generation === projectGeneration.current) setError(String(e));
     } finally {
-      setLoading(false);
+      if (generation === projectGeneration.current) setLoading(false);
     }
   }
   async function action(fn: () => Promise<unknown>, message?: string) {
@@ -739,6 +748,7 @@ function App() {
                   </section>
                   {isFlowFilm(project) && (
                     <>
+                      <StoryProduction key={project.id} project={project} request={api} onRefresh={refresh} onReview={(artifactId, exactVersion) => { setSelected(artifactId); setVersionId(exactVersion); setSearch(""); setStage("all"); setSceneId("all"); setTab("Review"); setNav("Projects"); }} />
                       <ProductionHandoff project={project} sceneId={sceneId} />
                       <FilmPanel key={project.id} project={project} request={api} />
                     </>
@@ -1506,6 +1516,7 @@ function App() {
       )}
       {project && modal === "audio" && (
         <AudioForm
+          key={project.id}
           project={project}
           initialScene={sceneId === "all" ? project.scenes[0]?.id : sceneId}
           onClose={() => setModal("")}
@@ -4863,18 +4874,35 @@ function AudioForm({
       actions: [], generation_prompt: "",
     }, null, 2);
   }
+  const [draftError, setDraftError] = useState(""), [loadingDraft, setLoadingDraft] = useState(true), [managed, setManaged] = useState(false), [draftScene, setDraftScene] = useState(""), [draftRevision, setDraftRevision] = useState(""), [reloadDraft, setReloadDraft] = useState(0);
+  const dirtyRef = useRef(false), draftGeneration = useRef(0);
+  dirtyRef.current = dirty;
+  const screenplayPin = project.artifacts.filter(a => a.kind === "script").map(a => a.approved_version_id).join(",");
+  const sceneRevision = project.scenes.find(s => s.id === scene)?.revision;
   useEffect(() => {
     let active = true;
-    setSource(blankSource(scene));
-    api("/audio-voices")
-      .then(data => { if (active) setSpeech(data); })
-      .catch((e) =>
-        f.run(async () => {
-          throw e;
-        }),
-      );
+    api("/audio-voices").then(data => { if (active) setSpeech(data); }).catch(e => { if (active) setDraftError(e.message); });
     return () => { active = false; };
-  }, []);
+  }, [project.id]);
+  useEffect(() => {
+    const generation = ++draftGeneration.current;
+    if (dirtyRef.current) { setLoadingDraft(false); return; }
+    setLoadingDraft(true); setDraftError("");
+    (async () => {
+      try {
+        const story = await api(`/projects/${project.id}/story`);
+        if (generation !== draftGeneration.current || dirtyRef.current) return;
+        setManaged(story.managed);
+        const draft = story.managed && scene ? await api(`/projects/${project.id}/story/audio-draft?scene_id=${encodeURIComponent(scene)}`) : null;
+        if (generation !== draftGeneration.current || dirtyRef.current) return;
+        setSource(draft ? JSON.stringify(draft.source, null, 2) : blankSource(scene));
+        setDraftScene(scene); setDraftRevision(screenplayPin);
+      } catch (e) { if (generation === draftGeneration.current) { setDraftError(e instanceof Error ? e.message : String(e)); setSource(""); setDraftScene(""); } }
+      finally { if (generation === draftGeneration.current) setLoadingDraft(false); }
+    })();
+    return () => { draftGeneration.current++; };
+  }, [project.id, scene, sceneRevision, screenplayPin, reloadDraft]);
+  function resetDraft() { dirtyRef.current = false; setDirty(false); setReloadDraft(n => n + 1); }
   let parsed: Json | null = null;
   try {
     parsed = JSON.parse(source);
@@ -4888,9 +4916,9 @@ function AudioForm({
   }
   const characters: Json = parsed?.characters && typeof parsed.characters === "object" && !Array.isArray(parsed.characters) ? parsed.characters : {};
   const lines: Json[] = Array.isArray(parsed?.lines) ? parsed.lines : [];
-  const sourceShapeValid = !!parsed && Object.keys(characters).length > 0 && Object.values(characters).every(c => c && typeof c === "object" && typeof c.voice === "string") && lines.length > 0 && lines.every(line => line && typeof line === "object" && typeof line.character === "string" && typeof line.text === "string");
+  const sourceShapeValid = !!parsed && Array.isArray(parsed.lines) && Object.keys(characters).length > 0 && Object.values(characters).every(c => c && typeof c === "object" && typeof c.voice === "string") && (lines.length > 0 || managed) && lines.every(line => line && typeof line === "object" && typeof line.character === "string" && typeof line.text === "string");
   const chosen = project.scenes.find(s => s.id === scene);
-  const durationMatches = !!chosen && parsed?.target_duration === chosen.duration;
+  const durationMatches = !!chosen && parsed?.target_duration === chosen.duration && draftScene === scene && draftRevision === screenplayPin && !loadingDraft;
   const voicesChosen = sourceShapeValid && lines.every(line => line.text.trim() && speech?.voices.some((v: Json) => v.id === characters[line.character]?.voice));
   const scriptReady = project.settings.demo || project.stage_status.find(s => s.id === "script")?.complete;
   function changeCharacter(id: string, key: string, value: unknown) {
@@ -4911,6 +4939,7 @@ function AudioForm({
         onSubmit={(e) => {
           e.preventDefault();
           f.run(async () => {
+            if (!durationMatches || !voicesChosen || loadingDraft) return;
             await api("/projects/" + project.id + "/audio", "POST", {
               scene_id: scene,
               source: JSON.parse(source),
@@ -4920,7 +4949,8 @@ function AudioForm({
         }}
       >
         <div className="form-body">
-          <FormError error={f.error} />
+          <FormError error={f.error || draftError} />
+          {loadingDraft && <p role="status">Loading approved screenplay dialogue…</p>}
           {source && !sourceShapeValid && <p className="callout">The source must contain character voice settings and dialogue lines. Fix the full JSON source or reset to the blank scene template.</p>}
           <p className="tiny-note">{speech ? speech.engine || "Native speech unavailable" : "Loading installed voices…"}. These voices are temporary timing references; final voice approval is separate.</p>
           {speech?.issues?.map((issue: string, i: number) => <p key={i} className="callout">{issue}</p>)}
@@ -4937,7 +4967,6 @@ function AudioForm({
                 value={scene}
                 onChange={(e) => {
                   setScene(e.target.value);
-                  if (!dirty) setSource(blankSource(e.target.value));
                 }}
               >
                 <option value="">Choose a package</option>
@@ -4950,12 +4979,12 @@ function AudioForm({
             </Field>
           )}
           <p className="callout">
-            Select an installed scratch voice and enter dialogue from the approved screenplay.
-            The blank timing source matches the selected scene. Edit shots, cast and pauses in the full source when needed.
+            {managed ? "Dialogue and timing come from the active approved screenplay. Choose installed voices for spoken characters only. Revise the screenplay to change its text or timing." : "Select an installed scratch voice and enter dialogue from the approved screenplay. The blank timing source matches the selected scene."}
           </p>
           {!durationMatches && scene && <p className="callout">Your edits were preserved. Update the full source to the selected scene duration, or reset it explicitly below.</p>}
-          {dirty && <button type="button" className="button secondary" onClick={() => { setSource(blankSource(scene)); setDirty(false); }}>Reset to blank scene template</button>}
-          {sourceShapeValid && Object.entries(characters).map(([id, character]) => (
+          {(dirty || draftError) && <button type="button" className="button secondary" onClick={resetDraft}>{managed ? "Discard edits and load approved scene draft" : "Reset to blank scene template"}</button>}
+          {managed && sourceShapeValid && lines.length === 0 && <p className="callout">Deliberately silent package. No spoken lines or voice casting required; generation creates measured silent PCM.</p>}
+          {sourceShapeValid && Object.entries(characters).filter(([id]) => !managed || lines.some(line => line.character === id)).map(([id, character]) => (
             <div className="audio-character-form" key={id}>
               <Field label={`Scratch voice for ${id}`}>
                 <select aria-label={`Scratch voice for ${id}`} required value={character?.voice || ""} onChange={e => changeCharacter(id, "voice", e.target.value)}>
@@ -5032,7 +5061,7 @@ function AudioForm({
         </div>
         <FormFooter
           busy={f.busy}
-          disabled={!scene || !speech?.available || !voicesChosen || !durationMatches || !scriptReady}
+          disabled={!scene || (lines.length > 0 && !speech?.available) || !voicesChosen || !durationMatches || !scriptReady || loadingDraft || !!draftError}
           onClose={onClose}
           label="Generate scratch audio"
         />

@@ -4118,3 +4118,27 @@ input[type="file"]::file-selector-button {
 .research-note { background: #fff6df; padding: 10px; border-radius: 7px; }
 .research-handoff { padding: 14px; border: 1px solid var(--line); border-radius: 9px; margin: 12px 0; }
 @media (max-width: 900px) { .research-layout { grid-template-columns: 1fr; } }
+
+.story-production { margin-bottom: 20px; min-width: 0; }
+.story-production .panel-heading { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.story-production p, .story-production li, .story-production pre { overflow-wrap: anywhere; }
+.story-production pre { white-space: pre-wrap; font-size: 12px; padding: 16px; background: var(--surface, #10141b); }
+.story-production h4 { margin: 16px 0 8px; }
+.story-production h5 { font-size: 14px; margin: 18px 0 8px; }
+.story-enrollment { display: grid; gap: 14px; max-width: 760px; }
+.story-enrollment label { display: grid; gap: 8px; font-size: 13px; }
+.story-enrollment textarea { width: 100%; min-height: 76px; }
+.story-enrollment .story-confirm { display: flex; align-items: flex-start; }
+.story-confirm input { width: auto; flex: 0 0 auto; margin: 3px; }
+.story-artifacts { display: grid; gap: 20px; }
+.story-artifact { border: 1px solid var(--border, #343842); padding: 18px; border-radius: 12px; min-width: 0; }
+.story-artifact header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.story-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 20px; }
+.story-pages figure { margin: 0; min-width: 0; }
+.story-pages img { width: 100%; height: auto; border-radius: 8px; display: block; }
+.story-pages figcaption { padding: 12px 0; }
+.story-beat, .story-package, .story-request, .story-ledger article { padding: 12px 0; border-bottom: 1px solid var(--border, #343842); }
+.story-context, .story-next, .story-blockers, .story-active { padding: 12px 0; }
+.story-production details { margin: 14px 0; }
+.story-production summary { cursor: pointer; }
+@media(max-width:600px) { .story-artifact { padding: 12px; } .story-production .button { white-space: normal; } }

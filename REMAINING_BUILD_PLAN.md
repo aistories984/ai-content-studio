@@ -1,14 +1,14 @@
 # Remaining build plan
 
-Last updated: November 8, 2026. Read this with the **Current handoff** in `WORK_LOG.md` to resume. Detailed ticket requirements remain in `docs/sdlc/02-PO-BACKLOG.md`.
+Last updated: November 24, 2026. Read this with the **Current handoff** in `WORK_LOG.md` to resume. Detailed ticket requirements remain in `docs/sdlc/02-PO-BACKLOG.md`.
 
-Use both the [simple daily checklist](leftoverwork.md) and [detailed project status](PROJECT_STATUS.md). **Item 1, Research → ideas, is Done for active-session use. Next item 2, Comic and screenplay, is Pending.** Work on one numbered item at a time and update both files at session end. No real-video or unattended-monitoring completion is implied.
+Use both the [simple daily checklist](leftoverwork.md) and [detailed project status](PROJECT_STATUS.md). **Items 1 and 2 are Done for active-session use. Current focus is item 3, Production assets — In progress.** Work on one numbered item at a time and update both files at session end. No real-video or unattended-monitoring completion is implied.
 
 ## Goal and operating rules
 
 Combine Director Studio and the YouTube skills into a working brief-to-video system following the full supplied film diagram. Use Google Flow for video generation. Release 1 ends with real downloaded takes, an accepted final video and a portable delivery bundle; the user uploads manually. Multi-account publishing is a later release. Growth and revenue are measured goals, not guaranteed outcomes.
 
-- Current branch: `feature/flow-video-automation`, based on master `2cf5f5e`. Latest November 8 checklist inspection: user HEAD `b731fc8` (New Update), clean before this session's documentation edits. Remote/PR/merge state not checked. Inspect actual Git state on resume.
+- Current branch: `feature/flow-video-automation`, based on master `2cf5f5e`. November 24 inspection: user HEAD `bbf8ea4` (v3); item2 changes remain local, unstaged and uncommitted. Remote/PR/merge state not checked. Inspect actual Git state on resume.
 - Do not stage, commit, push, create a PR, merge, discard, or overwrite the user's work. User owns Git review/publication unless they explicitly authorize a particular action later.
 - Continue with active-session agents and durable saved state. An unattended worker is not implemented.
 - Preserve all twelve diagram obligations and human creative/spending gates. Select the relevant YouTube skills and retain actual outputs, receipts and downstream links.
@@ -37,7 +37,7 @@ Combine Director Studio and the YouTube skills into a working brief-to-video sys
 
 **Finish in reviewable milestones:** (1) independent review and remaining contract gaps; (2) durable film package/credit state and review UI; (3) connected research/story/comic/script/audio/boards/Blender production; (4) live Flow preflight, guarded generation and original downloads; (5) final assembly/upload assets; (6) real twelve-obligation SDET pilot. Reuse completed intake/helper/UI work. For each milestone use BA requirements → PO acceptance criteria → Developer changes → SDET evidence, with user-owned Git review. Software work can proceed before login; live compatibility should be checked early enough to avoid designing around unsupported Flow inputs.
 
-**First concrete restart task:** item 1 is completed and independently reviewed. Continue **item 2, Comic and screenplay**: original premise review, real readable ten-page comic production, approved-comic screenplay adaptation and timed shot packages (remaining R1-006). Resolve image/page tooling and dependent creative inputs. Do not rebuild research, temporary audio, intake, helpers or credit controls. The research plan `docs/superpowers/plans/2026-11-08-research-to-ideas.md` is complete;192tests/build/five browser flows and final review PASS. The selected real-video pilot remains the English24-second illustrated robot-gardening Short; creative/spend approvals remain open. Live Flow/download/render/real-video acceptance remain later checklist items.
+**First concrete restart task:** item 3, Production assets. Read its BA/PO requirements and targeted board/reference/audio contracts; prepare labeled boards and separate clean character/location references, with explicit final voice/music/sound decisions. Reuse the independently accepted item 2 managed story path and saved QA art; no research/story/audio foundation rebuild. Item 2 has fresh 239-test/build/six-browser/real-art evidence and final scoped signoff. The real 24-second English robot-gardening pilot still needs audience/creative decisions and subsequent Flow/download/render acceptance. Stop at missing dependent approvals rather than inventing them.
 
 ## Golden rule — required SOP and skill evidence
 
@@ -46,9 +46,9 @@ User reaffirmed November 3: this diagram is the production contract. Preserve al
 | Diagram obligation | Current implementation and remaining proof |
 | --- | --- |
 | 01 Project brief | Validated, persisted Short/long brief and handoff implemented. |
-| 02 Premise and ideas | Stage and review gate exist; sourced research and authored premise adapter remain. |
-| 03 Ten-page comic | Required stage/deliverable retained; real page creation and visual approval remain. |
-| 04 Full screenplay | Required stage retained; actual approved-comic adaptation and shot packages remain. |
+| 02 Premise and ideas | Research→selected brief and managed premise implemented, independently reviewed and verified; actual five-hook/ten-title/pairing receipts consumed downstream. Real pilot creative approval remains. |
+| 03 Ten-page comic | Active-agent exact requests/attempts, real sample and ten ordered decoded distinct pages with original provenance are connected; actual-art UI and full flow verified/reviewed. Real pilot art approval remains. |
+| 04 Full screenplay | Approved-comic adaptation, natural shots/timed packages, atomic exact-approved scene activation/history and bounded canonical audio drafts verified/reviewed. Real pilot creative approval remains. |
 | 05 Scratch audio and timing | Native temporary-speech/recording adapter, explicit voice UI, measured mix/stems/SRT/cues and guarded registration connected. Actual pilot dialogue/timing and final voice still require creative approval. |
 | 06 Boards and references | Existing versioned artifact/review contract retained; real boards and clean-reference production remain. |
 | 07 Blender previs | Required stage and editable-file/preview contract retained; real Blender production/verification remain. |
@@ -58,7 +58,7 @@ User reaffirmed November 3: this diagram is the production contract. Preserve al
 | 11 Review scene takes | Review obligation retained; original Flow download, provider trace and actual take acceptance remain. |
 | 12 Edit and deliver | Existing edit/review contracts retained; final render, captions/audio, manifest and real delivery acceptance remain. |
 
-Cross-cutting obligations: one authoritative project record, exact-version approvals, leased agent handoffs, old-version preservation, stale dependent work after revisions, and no silent approvals/retries. Existing Store/lease/receipt tests verify the built foundations; film provider/spend recovery still needs implementation and tests.
+Cross-cutting obligations: one authoritative project record, exact-version approvals, leased agent handoffs, old-version preservation, stale dependent work after revisions, and no silent approvals/retries. Existing Store/lease/receipt tests verify the built foundations; live film provider execution/reconciliation still needs connection and real evidence; offline spend/recovery controls are already implemented and tested.
 
 YouTube integration: the handoff considers all eleven skills and the runner executes six real helper tools with integrity-checked receipts. Read and follow each applicable `SKILL.md`; retain authored outputs as well as tool results, pin their sources and demonstrate downstream use. Scheduling, long-form repurposing, comments, retention and audits still require their actual inputs/lifecycle integrations. Deferred means unfinished or inapplicable with a stated reason, never completed. Do not run irrelevant skills just to fill a checklist.
 
@@ -75,7 +75,9 @@ Verification November 3: full Python suite **102 passed, no skips** (`.tools/gol
 
 ## Already implemented — do not rebuild
 
-- [x] Active-session Research → ideas workspace: durable public-source requests/reports, actual swipe outputs/provenance, original suggestions, human selection and immutable research-to-brief/handoff/export pins.32agent operations; no agent selection/approval.192tests/no skips, build, five browser flows and independent reviews PASS; ordering and optional-voice UI findings fixed/rereviewed. A dated secondary-source example is saved without selecting/approving a production project.
+- [x] Item 2 managed premise → real ten-page comic → approved-comic screenplay → timed packages/scenes/canonical dialogue, dashboard and active-agent author/import. November 24:239 tests/no skips, build, six browsers, actual-art UI and final review PASS. Exact human approvals remain required. See `docs/youtube/STORY_PRODUCTION.md`; postapproval topology/runtime and aggregate 4,096-byte control limits are explicit.
+
+- [x] Active-session Research → ideas workspace: durable public-source requests/reports, actual swipe outputs/provenance, original suggestions, human selection and immutable research-to-brief/handoff/export pins.Research slice originally added 32 agent operations (current total 41); no agent selection/approval.192tests/no skips, build, five browser flows and independent reviews PASS; ordering and optional-voice UI findings fixed/rereviewed. A dated secondary-source example is saved without selecting/approving a production project.
 - [x] Consolidated Director Studio, both original skills and eleven YouTube skills, resources and licenses.
 - [x] Installed local runtimes/dependencies and fixed the verified Mac setup and original helper issues.
 - [x] Added `comic-to-flow` film preset, validated per-project Short/long intake and persisted brief.
@@ -93,10 +95,10 @@ Review evidence: `docs/sdlc/05-LOCAL-REVIEW.md` and `docs/COMBINED_VALIDATION.md
 
 ## Next action
 
-1. Inspect the current branch/diff and the handoff without repeating the repository audit or overwriting local work.
-2. Read November8 final native-audio results:178 tests/build/four browser checks and independent reviews passed. Do not repeat completed reviews or implementation unless changes/new evidence justify it. Local speech acceptance is not real Flow release acceptance.
-3. Research → ideas is Done. Continue the next checklist item only: premise review, image/page/ten-page comic and screenplay/timed-shot production (remaining R1-006). Read targeted contracts and relevant skills; missing assets/tool access block only dependent work. Boards/Blender/Flow/download/render follow their checklist items; temporary audio is also complete.
-4. Respect the user's local review/commit/PR workflow throughout. If the user has merged changes in the meantime, inspect actual Git state before choosing the next feature branch; never assume the recorded base is still current.
+1. Read the current handoff/checklists and actual Git state; preserve local uncommitted work.
+2. Items 1 and 2 are complete for active-session software use. Native temporary audio is also complete. Do not repeat their implementation, accepted reviews or regenerate retained art.
+3. Start item 3 only: boards/clean-reference production and explicit final audio inputs (remaining R1-007). Use relevant skills, targeted contracts and BA/PO/Developer/SDET evidence. Missing inputs block only dependent work.
+4. User owns commits, PRs and merging. Items 4–9 and real-video acceptance stay unfinished.
 
 ## Remaining Release 1 work
 
@@ -109,7 +111,7 @@ The order below follows dependencies. Existing supporting pieces are reused rath
 | R1-003 — Durable film state | Offline package/ledger implemented | Real verified take receipts and downstream adapter integration remain. Additive schema/currentness/isolation/source checks and shared interface evidence are implemented; reported downloaded status is not a verified file. |
 | R1-004 — Credit/recovery controls | Offline implemented and independently reviewed | Live browser click/result/crash recovery and real spending acceptance remain for R1-010/014. Exact package/settings approval, cumulative caps, atomic reservations, unknown reconciliation and no-refund accounting are tested locally. |
 | R1-005 — Package/spend review UI | Implemented and independently reviewed locally | Real provider controls/media and full production acceptance remain. Exact package/reference/settings, separate human decisions, cumulative allowance/cap/attempt status and Refresh/reload tested in isolated browser. |
-| R1-006 — Research/story/comic/script | Research → ideas completed; actual premise/comic/screenplay production pending | Active-session sourced reports, original suggestions and human selection into pinned briefs implemented/verified. Next author/review the actual premise, generate readable ten-page comic and adapt approved comic into screenplay/timed shots with relevant skills/provenance. Research selection is not premise approval. |
+| R1-006 — Research/story/comic/script | Done — active-session software | Research/selection, helper-backed premise, real sample/ten-page comic, approved-comic screenplay, timed shots/scenes/audio drafts and review history implemented, verified and independently accepted. Actual pilot creative approvals remain R1-014, not software acceptance. |
 | R1-007 — Audio/boards/references | Temporary audio connected and reviewed; boards/reference production pending | Native temporary voices or supplied recordings produce real measured mix/stems/SRT/cues under source/lease/revision guards. Choose final voice/audio and connect actual boards/clean-reference creation; real pilot approval remains. |
 | R1-008 — Blender previs | Existing import/review path exists | Connect and verify real Blender execution or explicit supplied `.blend`/preview handoff against approved timing, cameras and character IDs. |
 | R1-009 — Flow capability preflight | Live verification pending | Verify supported visible browser control, direct user login, upload/download, actual model/reference/duration/output support and displayed credit cost; resolve compatibility with the approved film package. |
